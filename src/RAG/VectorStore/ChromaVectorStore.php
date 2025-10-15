@@ -12,18 +12,39 @@ use NeuronAI\RAG\VectorSimilarity;
 class ChromaVectorStore implements VectorStoreInterface
 {
     protected Client $client;
+    protected string $collectionId;
+    protected string $baseUri;
 
     public function __construct(
         protected string $collection,
         protected string $host = 'http://localhost:8000/api/v2',
+        protected string $tenant = 'default_tenant',
+        protected string $database = 'default_database',
         protected int $topK = 5,
     ) {
+        //Base URI
+        $this->baseUri = \trim($this->host, '/').(\str_contains($this->host, 'api') ? '' : '/api/v2') . "/tenants/{$this->tenant}/databases/{$this->database}}/collections";
+
+        // Get collection ID
+        $result = new Client()->get("$this->baseUri/$this->collection")->getBody();
+            if($result === null) {
+                throw new \InvalidArgumentException("Invalid Collection type or value: $this->collection");
+            }
+
+            $resultArray = json_decode($result->getContents(), true);
+
+            if($resultArray['error']) {
+                throw new \InvalidArgumentException("Collection $this->collection doesn't exist.");
+            }
+
+        $this->collectionId = (string) $resultArray['id'];
+
     }
 
     protected function getClient(): Client
     {
         return $this->client ?? $this->client = new Client([
-            'base_uri' => \trim($this->host, '/').(\str_contains($this->host, 'api') ? '' : '/api/v2')."/collections/{$this->collection}/",
+            'base_uri' => "$this->baseUri/$this->collectionId/",
             'headers' => [
                 'Content-Type' => 'application/json',
             ]
@@ -62,8 +83,8 @@ class ChromaVectorStore implements VectorStoreInterface
     {
         $response = $this->getClient()->post('query', [
             RequestOptions::JSON => [
-                'queryEmbeddings' => $embedding,
-                'nResults' => $this->topK,
+                'query_embeddings' => $embedding,
+                'n_results' => $this->topK,
             ]
         ])->getBody()->getContents();
 

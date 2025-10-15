@@ -4,5 +4,6 @@ composer.lock
 *.cache
 .store
 .php-cs-fixer.cache
+.env
 /tests/VectorStore/*.store
 /**/CLAUDE.md
