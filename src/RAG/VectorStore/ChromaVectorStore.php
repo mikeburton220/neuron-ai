@@ -33,7 +33,7 @@ class ChromaVectorStore implements VectorStoreInterface
 
             $resultArray = json_decode($result->getContents(), true);
 
-            if($resultArray['error']) {
+            if(!empty($resultArray['error'])) {
                 throw new \InvalidArgumentException("Collection $this->collection doesn't exist.");
             }
 
