@@ -23,7 +23,7 @@ class ChromaVectorStore implements VectorStoreInterface
         protected int $topK = 5,
     ) {
         //Base URI
-        $this->baseUri = \trim($this->host, '/').(\str_contains($this->host, 'api') ? '' : '/api/v2') . "/tenants/{$this->tenant}/databases/{$this->database}}/collections";
+        $this->baseUri = \trim($this->host, '/').(\str_contains($this->host, 'api') ? '' : '/api/v2') . "/tenants/{$this->tenant}/databases/{$this->database}/collections";
 
         // Get collection ID
         $result = new Client()->get("$this->baseUri/$this->collection")->getBody();
